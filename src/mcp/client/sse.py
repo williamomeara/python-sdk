@@ -119,10 +119,10 @@ async def sse_client(
                                         await read_stream_writer.send(session_message)
                                     case _:  # pragma: no cover
                                         logger.warning(f"Unknown SSE event: {sse.event}")  # pragma: no cover
-                        except SSEError as sse_exc:
+                        except SSEError as sse_exc:  # pragma: no cover
                             logger.exception("Encountered SSE exception")
                             raise sse_exc
-                        except Exception as exc:
+                        except Exception as exc:  # pragma: no cover
                             logger.exception("Error in sse_reader")
                             await read_stream_writer.send(exc)
                         finally:
@@ -143,7 +143,7 @@ async def sse_client(
                                     )
                                     response.raise_for_status()
                                     logger.debug(f"Client message sent successfully: {response.status_code}")
-                        except Exception:
+                        except Exception:  # pragma: no cover
                             logger.exception("Error in post_writer")
                         finally:
                             await write_stream.aclose()

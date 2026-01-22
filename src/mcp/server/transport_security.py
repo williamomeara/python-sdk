@@ -88,7 +88,7 @@ class TransportSecurityMiddleware:
 
     def _validate_content_type(self, content_type: str | None) -> bool:
         """Validate the Content-Type header for POST requests."""
-        if not content_type:
+        if not content_type:  # pragma: no cover
             logger.warning("Missing Content-Type header in POST request")
             return False
 

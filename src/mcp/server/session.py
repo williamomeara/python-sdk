@@ -114,7 +114,7 @@ class ServerSession(
 
     @property
     def client_params(self) -> types.InitializeRequestParams | None:
-        return self._client_params  # pragma: no cover
+        return self._client_params
 
     @property
     def experimental(self) -> ExperimentalServerSessionFeatures:
@@ -126,7 +126,7 @@ class ServerSession(
             self._experimental_features = ExperimentalServerSessionFeatures(self)
         return self._experimental_features
 
-    def check_client_capability(self, capability: types.ClientCapabilities) -> bool:  # pragma: no cover
+    def check_client_capability(self, capability: types.ClientCapabilities) -> bool:
         """Check if the client supports a specific capability."""
         if self._client_params is None:
             return False
@@ -544,7 +544,7 @@ class ServerSession(
         # Add related-task metadata if associated with a parent task
         if related_task_id is not None:
             # Defensive: model_dump() never includes _meta, but guard against future changes
-            if "_meta" not in params_data:  # pragma: no cover
+            if "_meta" not in params_data:
                 params_data["_meta"] = {}
             params_data["_meta"][RELATED_TASK_METADATA_KEY] = types.RelatedTaskMetadata(
                 task_id=related_task_id
@@ -589,7 +589,7 @@ class ServerSession(
         # Add related-task metadata if associated with a parent task
         if related_task_id is not None:
             # Defensive: model_dump() never includes _meta, but guard against future changes
-            if "_meta" not in params_data:  # pragma: no cover
+            if "_meta" not in params_data:
                 params_data["_meta"] = {}
             params_data["_meta"][RELATED_TASK_METADATA_KEY] = types.RelatedTaskMetadata(
                 task_id=related_task_id
@@ -659,7 +659,7 @@ class ServerSession(
         # Add related-task metadata if associated with a parent task
         if related_task_id is not None:
             # Defensive: model_dump() never includes _meta, but guard against future changes
-            if "_meta" not in params_data:  # pragma: no cover
+            if "_meta" not in params_data:
                 params_data["_meta"] = {}
             params_data["_meta"][RELATED_TASK_METADATA_KEY] = types.RelatedTaskMetadata(
                 task_id=related_task_id

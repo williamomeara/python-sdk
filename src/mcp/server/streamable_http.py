@@ -222,7 +222,7 @@ class StreamableHTTPServerTransport:
         """
         self.close_sse_stream(GET_STREAM_KEY)
 
-    def _create_session_message(  # pragma: no cover
+    def _create_session_message(
         self,
         message: JSONRPCMessage,
         request: Request,
@@ -308,7 +308,7 @@ class StreamableHTTPServerTransport:
             headers=response_headers,
         )
 
-    def _create_json_response(  # pragma: no cover
+    def _create_json_response(
         self,
         response_message: JSONRPCMessage | None,
         status_code: HTTPStatus = HTTPStatus.OK,
@@ -328,11 +328,11 @@ class StreamableHTTPServerTransport:
             headers=response_headers,
         )
 
-    def _get_session_id(self, request: Request) -> str | None:  # pragma: no cover
+    def _get_session_id(self, request: Request) -> str | None:
         """Extract the session ID from request headers."""
         return request.headers.get(MCP_SESSION_ID_HEADER)
 
-    def _create_event_data(self, event_message: EventMessage) -> dict[str, str]:  # pragma: no cover
+    def _create_event_data(self, event_message: EventMessage) -> dict[str, str]:
         """Create event data dictionary from an EventMessage."""
         event_data = {
             "event": "message",
@@ -345,7 +345,7 @@ class StreamableHTTPServerTransport:
 
         return event_data
 
-    async def _clean_up_memory_streams(self, request_id: RequestId) -> None:  # pragma: no cover
+    async def _clean_up_memory_streams(self, request_id: RequestId) -> None:
         """Clean up memory streams for a given request ID."""
         if request_id in self._request_streams:
             try:
@@ -366,7 +366,7 @@ class StreamableHTTPServerTransport:
         # Validate request headers for DNS rebinding protection
         is_post = request.method == "POST"
         error_response = await self._security.validate_request(request, is_post=is_post)
-        if error_response:  # pragma: no cover
+        if error_response:
             await error_response(scope, receive, send)
             return
 
@@ -405,7 +405,7 @@ class StreamableHTTPServerTransport:
 
         return any(part == CONTENT_TYPE_JSON for part in content_type_parts)
 
-    async def _validate_accept_header(self, request: Request, scope: Scope, send: Send) -> bool:  # pragma: no cover
+    async def _validate_accept_header(self, request: Request, scope: Scope, send: Send) -> bool:
         """Validate Accept header based on response mode. Returns True if valid."""
         has_json, has_sse = self._check_accept_headers(request)
         if self.is_json_response_enabled:
@@ -456,9 +456,9 @@ class StreamableHTTPServerTransport:
                 await response(scope, receive, send)
                 return
 
-            try:  # pragma: no cover
+            try:
                 message = jsonrpc_message_adapter.validate_python(raw_message, by_name=False)
-            except ValidationError as e:  # pragma: no cover
+            except ValidationError as e:
                 response = self._create_error_response(
                     f"Validation error: {str(e)}",
                     HTTPStatus.BAD_REQUEST,
@@ -513,12 +513,12 @@ class StreamableHTTPServerTransport:
             )
 
             # Extract the request ID outside the try block for proper scope
-            request_id = str(message.id)  # pragma: no cover
+            request_id = str(message.id)
             # Register this stream for the request ID
-            self._request_streams[request_id] = anyio.create_memory_object_stream[EventMessage](0)  # pragma: no cover
-            request_stream_reader = self._request_streams[request_id][1]  # pragma: no cover
+            self._request_streams[request_id] = anyio.create_memory_object_stream[EventMessage](0)
+            request_stream_reader = self._request_streams[request_id][1]
 
-            if self.is_json_response_enabled:  # pragma: no cover
+            if self.is_json_response_enabled:
                 # Process the message
                 metadata = ServerMessageMetadata(request_context=request)
                 session_message = SessionMessage(message, metadata=metadata)
@@ -561,7 +561,7 @@ class StreamableHTTPServerTransport:
                     await response(scope, receive, send)
                 finally:
                     await self._clean_up_memory_streams(request_id)
-            else:  # pragma: no cover
+            else:
                 # Create SSE stream
                 sse_stream_writer, sse_stream_reader = anyio.create_memory_object_stream[dict[str, str]](0)
 
@@ -762,7 +762,7 @@ class StreamableHTTPServerTransport:
         request_stream_keys = list(self._request_streams.keys())
 
         # Close all request streams asynchronously
-        for key in request_stream_keys:  # pragma: no cover
+        for key in request_stream_keys:
             await self._clean_up_memory_streams(key)
 
         # Clear the request streams dictionary immediately
@@ -967,7 +967,7 @@ class StreamableHTTPServerTransport:
         # Start a task group for message routing
         async with anyio.create_task_group() as tg:
             # Create a message router that distributes messages to request streams
-            async def message_router():  # pragma: no cover
+            async def message_router():
                 try:
                     async for session_message in write_stream_reader:
                         # Determine which request stream(s) should receive this message
@@ -1031,7 +1031,7 @@ class StreamableHTTPServerTransport:
                 # Yield the streams for the caller to use
                 yield read_stream, write_stream
             finally:
-                for stream_id in list(self._request_streams.keys()):  # pragma: no cover
+                for stream_id in list(self._request_streams.keys()):
                     await self._clean_up_memory_streams(stream_id)
                 self._request_streams.clear()
 
