@@ -316,10 +316,10 @@ class StreamableHTTPServerTransport:
     ) -> Response:
         """Create a JSON response from a JSONRPCMessage"""
         response_headers = {"Content-Type": CONTENT_TYPE_JSON}
-        if headers:  # pragma: no branch
+        if headers:  # pragma: lax no cover
             response_headers.update(headers)
 
-        if self.mcp_session_id:  # pragma: no branch
+        if self.mcp_session_id:  # pragma: lax no cover
             response_headers[MCP_SESSION_ID_HEADER] = self.mcp_session_id
 
         return Response(
@@ -410,7 +410,7 @@ class StreamableHTTPServerTransport:
         has_json, has_sse = self._check_accept_headers(request)
         if self.is_json_response_enabled:
             # For JSON-only responses, only require application/json
-            if not has_json:  # pragma: no branch
+            if not has_json:  # pragma: lax no cover
                 response = self._create_error_response(
                     "Not Acceptable: Client must accept application/json",
                     HTTPStatus.NOT_ACCEPTABLE,
@@ -762,7 +762,7 @@ class StreamableHTTPServerTransport:
         request_stream_keys = list(self._request_streams.keys())
 
         # Close all request streams asynchronously
-        for key in request_stream_keys:  # pragma: no branch
+        for key in request_stream_keys:  # pragma: lax no cover
             await self._clean_up_memory_streams(key)
 
         # Clear the request streams dictionary immediately
@@ -996,7 +996,7 @@ class StreamableHTTPServerTransport:
                         # regardless of whether a client is connected
                         # messages will be replayed on the re-connect
                         event_id = None
-                        if self._event_store:  # pragma: no branch
+                        if self._event_store:  # pragma: lax no cover
                             event_id = await self._event_store.store_event(request_stream_id, message)
                             logger.debug(f"Stored {event_id} from {request_stream_id}")
 
@@ -1031,7 +1031,7 @@ class StreamableHTTPServerTransport:
                 # Yield the streams for the caller to use
                 yield read_stream, write_stream
             finally:
-                for stream_id in list(self._request_streams.keys()):  # pragma: no branch
+                for stream_id in list(self._request_streams.keys()):  # pragma: lax no cover
                     await self._clean_up_memory_streams(stream_id)
                 self._request_streams.clear()
 

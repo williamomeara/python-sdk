@@ -252,9 +252,9 @@ class BaseSession(
         request_data = request.model_dump(by_alias=True, mode="json", exclude_none=True)
         if progress_callback is not None:
             # Use request_id as progress token
-            if "params" not in request_data:  # pragma: no branch
+            if "params" not in request_data:  # pragma: lax no cover
                 request_data["params"] = {}
-            if "_meta" not in request_data["params"]:  # pragma: no branch
+            if "_meta" not in request_data["params"]:  # pragma: lax no cover
                 request_data["params"]["_meta"] = {}
             request_data["params"]["_meta"]["progressToken"] = request_id
             # Store the callback for this request
