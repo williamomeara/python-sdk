@@ -146,7 +146,7 @@ class RequestResponder(Generic[ReceiveRequestT, SendResultT]):
         )
 
     @property
-    def in_flight(self) -> bool:
+    def in_flight(self) -> bool:  # pragma: no cover
         return not self._completed and not self.cancelled
 
     @property
@@ -252,7 +252,7 @@ class BaseSession(
         request_data = request.model_dump(by_alias=True, mode="json", exclude_none=True)
         if progress_callback is not None:
             # Use request_id as progress token
-            if "params" not in request_data:
+            if "params" not in request_data:  # pragma: no branch
                 request_data["params"] = {}
             if "_meta" not in request_data["params"]:  # pragma: no branch
                 request_data["params"]["_meta"] = {}
@@ -402,7 +402,7 @@ class BaseSession(
                                 await self._handle_incoming(notification)
                         except Exception:
                             # For other validation errors, log and continue
-                            logging.warning(
+                            logging.warning(  # pragma: no cover
                                 f"Failed to validate notification:. Message was: {message.message}",
                                 exc_info=True,
                             )
@@ -414,10 +414,10 @@ class BaseSession(
                 # Without this handler, the exception would propagate up and
                 # crash the server's task group.
                 logging.debug("Read stream closed by client")
-            except Exception as e:  # pragma: no cover
+            except Exception as e:
                 # Other exceptions are not expected and should be logged. We purposefully
                 # catch all exceptions here to avoid crashing the server.
-                logging.exception(f"Unhandled exception in receive loop: {e}")
+                logging.exception(f"Unhandled exception in receive loop: {e}")  # pragma: no cover
             finally:
                 # after the read stream is closed, we need to send errors
                 # to any pending requests

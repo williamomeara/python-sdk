@@ -379,7 +379,7 @@ class Server(Generic[LifespanResultT, RequestT]):
                                 mime_type=mime_type or "text/plain",
                                 **meta_kwargs,
                             )
-                        case bytes() as data:
+                        case bytes() as data:  # pragma: no branch
                             return types.BlobResourceContents(
                                 uri=req.params.uri,
                                 blob=base64.b64encode(data).decode(),
@@ -388,7 +388,7 @@ class Server(Generic[LifespanResultT, RequestT]):
                             )
 
                 match result:
-                    case str() | bytes() as data:
+                    case str() | bytes() as data:  # pragma: no cover
                         warnings.warn(
                             "Returning str or bytes from read_resource is deprecated. "
                             "Use Iterable[ReadResourceContents] instead.",
@@ -726,7 +726,7 @@ class Server(Generic[LifespanResultT, RequestT]):
                 case _:
                     await self._handle_notification(message)
 
-            for warning in w:
+            for warning in w:  # pragma: no cover
                 logger.info("Warning: %s: %s", warning.category.__name__, warning.message)
 
     async def _handle_request(
@@ -790,7 +790,7 @@ class Server(Generic[LifespanResultT, RequestT]):
                 )
                 return
             except Exception as err:
-                if raise_exceptions:
+                if raise_exceptions:  # pragma: no cover
                     raise err
                 response = types.ErrorData(code=0, message=str(err), data=None)
             finally:

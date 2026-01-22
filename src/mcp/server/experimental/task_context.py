@@ -317,7 +317,7 @@ class ServerTaskContext:
             response_data = await resolver.wait()
             await self._store.update_task(self.task_id, status=TASK_STATUS_WORKING)
             return ElicitResult.model_validate(response_data)
-        except anyio.get_cancelled_exc_class():  # pragma: no cover
+        except anyio.get_cancelled_exc_class():
             await self._store.update_task(self.task_id, status=TASK_STATUS_WORKING)
             raise
 
@@ -486,7 +486,7 @@ class ServerTaskContext:
             await self._store.update_task(self.task_id, status=TASK_STATUS_WORKING)
             return result
 
-        except anyio.get_cancelled_exc_class():  # pragma: no cover
+        except anyio.get_cancelled_exc_class():
             await self._store.update_task(self.task_id, status=TASK_STATUS_WORKING)
             raise
 

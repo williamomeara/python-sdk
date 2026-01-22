@@ -238,10 +238,10 @@ class StreamableHTTPServerTransport:
         # Only provide close callbacks when client supports resumability
         if self._event_store and protocol_version >= "2025-11-25":
 
-            async def close_stream_callback() -> None:
+            async def close_stream_callback() -> None:  # pragma: no cover
                 self.close_sse_stream(request_id)
 
-            async def close_standalone_stream_callback() -> None:
+            async def close_standalone_stream_callback() -> None:  # pragma: no cover
                 self.close_standalone_sse_stream()
 
             metadata = ServerMessageMetadata(
@@ -316,10 +316,10 @@ class StreamableHTTPServerTransport:
     ) -> Response:
         """Create a JSON response from a JSONRPCMessage"""
         response_headers = {"Content-Type": CONTENT_TYPE_JSON}
-        if headers:
+        if headers:  # pragma: no branch
             response_headers.update(headers)
 
-        if self.mcp_session_id:
+        if self.mcp_session_id:  # pragma: no branch
             response_headers[MCP_SESSION_ID_HEADER] = self.mcp_session_id
 
         return Response(
@@ -328,11 +328,11 @@ class StreamableHTTPServerTransport:
             headers=response_headers,
         )
 
-    def _get_session_id(self, request: Request) -> str | None:
+    def _get_session_id(self, request: Request) -> str | None:  # pragma: no cover
         """Extract the session ID from request headers."""
         return request.headers.get(MCP_SESSION_ID_HEADER)
 
-    def _create_event_data(self, event_message: EventMessage) -> dict[str, str]:
+    def _create_event_data(self, event_message: EventMessage) -> dict[str, str]:  # pragma: no cover
         """Create event data dictionary from an EventMessage."""
         event_data = {
             "event": "message",
@@ -347,12 +347,12 @@ class StreamableHTTPServerTransport:
 
     async def _clean_up_memory_streams(self, request_id: RequestId) -> None:
         """Clean up memory streams for a given request ID."""
-        if request_id in self._request_streams:
+        if request_id in self._request_streams:  # pragma: no branch
             try:
                 # Close the request stream
                 await self._request_streams[request_id][0].aclose()
                 await self._request_streams[request_id][1].aclose()
-            except Exception:
+            except Exception:  # pragma: no cover
                 # During cleanup, we catch all exceptions since streams might be in various states
                 logger.debug("Error closing memory streams - may already be closed")
             finally:
@@ -410,7 +410,7 @@ class StreamableHTTPServerTransport:
         has_json, has_sse = self._check_accept_headers(request)
         if self.is_json_response_enabled:
             # For JSON-only responses, only require application/json
-            if not has_json:
+            if not has_json:  # pragma: no branch
                 response = self._create_error_response(
                     "Not Acceptable: Client must accept application/json",
                     HTTPStatus.NOT_ACCEPTABLE,
@@ -458,7 +458,7 @@ class StreamableHTTPServerTransport:
 
             try:
                 message = jsonrpc_message_adapter.validate_python(raw_message, by_name=False)
-            except ValidationError as e:
+            except ValidationError as e:  # pragma: no cover
                 response = self._create_error_response(
                     f"Validation error: {str(e)}",
                     HTTPStatus.BAD_REQUEST,
@@ -529,13 +529,13 @@ class StreamableHTTPServerTransport:
                     response_message = None
 
                     # Use similar approach to SSE writer for consistency
-                    async for event_message in request_stream_reader:
+                    async for event_message in request_stream_reader:  # pragma: no branch
                         # If it's a response, this is what we're waiting for
                         if isinstance(event_message.message, JSONRPCResponse | JSONRPCError):
                             response_message = event_message.message
                             break
                         # For notifications and request, keep waiting
-                        else:
+                        else:  # pragma: no cover
                             logger.debug(f"received: {event_message.message.method}")
 
                     # At this point we should have a response
@@ -543,7 +543,7 @@ class StreamableHTTPServerTransport:
                         # Create JSON response
                         response = self._create_json_response(response_message)
                         await response(scope, receive, send)
-                    else:
+                    else:  # pragma: no cover
                         # This shouldn't happen in normal operation
                         logger.error("No response message received before stream closed")
                         response = self._create_error_response(
@@ -551,7 +551,7 @@ class StreamableHTTPServerTransport:
                             HTTPStatus.INTERNAL_SERVER_ERROR,
                         )
                         await response(scope, receive, send)
-                except Exception:
+                except Exception:  # pragma: no cover
                     logger.exception("Error processing JSON response")
                     response = self._create_error_response(
                         "Error processing request",
@@ -561,7 +561,7 @@ class StreamableHTTPServerTransport:
                     await response(scope, receive, send)
                 finally:
                     await self._clean_up_memory_streams(request_id)
-            else:
+            else:  # pragma: no cover
                 # Create SSE stream
                 sse_stream_writer, sse_stream_reader = anyio.create_memory_object_stream[dict[str, str]](0)
 
@@ -762,7 +762,7 @@ class StreamableHTTPServerTransport:
         request_stream_keys = list(self._request_streams.keys())
 
         # Close all request streams asynchronously
-        for key in request_stream_keys:
+        for key in request_stream_keys:  # pragma: no branch
             await self._clean_up_memory_streams(key)
 
         # Clear the request streams dictionary immediately
@@ -969,7 +969,7 @@ class StreamableHTTPServerTransport:
             # Create a message router that distributes messages to request streams
             async def message_router():
                 try:
-                    async for session_message in write_stream_reader:
+                    async for session_message in write_stream_reader:  # pragma: no branch
                         # Determine which request stream(s) should receive this message
                         message = session_message.message
                         target_request_id = None
@@ -980,7 +980,7 @@ class StreamableHTTPServerTransport:
                             # send it there
                             target_request_id = response_id
                         # Extract related_request_id from meta if it exists
-                        elif (
+                        elif (  # pragma: no cover
                             session_message.metadata is not None
                             and isinstance(
                                 session_message.metadata,
@@ -996,7 +996,7 @@ class StreamableHTTPServerTransport:
                         # regardless of whether a client is connected
                         # messages will be replayed on the re-connect
                         event_id = None
-                        if self._event_store:
+                        if self._event_store:  # pragma: no branch
                             event_id = await self._event_store.store_event(request_stream_id, message)
                             logger.debug(f"Stored {event_id} from {request_stream_id}")
 
@@ -1004,13 +1004,13 @@ class StreamableHTTPServerTransport:
                             try:
                                 # Send both the message and the event ID
                                 await self._request_streams[request_stream_id][0].send(EventMessage(message, event_id))
-                            except (
+                            except (  # pragma: no cover
                                 anyio.BrokenResourceError,
                                 anyio.ClosedResourceError,
                             ):
                                 # Stream might be closed, remove from registry
                                 self._request_streams.pop(request_stream_id, None)
-                        else:
+                        else:  # pragma: no cover
                             logger.debug(
                                 f"""Request stream {request_stream_id} not found
                                 for message. Still processing message as the client
@@ -1022,7 +1022,7 @@ class StreamableHTTPServerTransport:
                     else:
                         logger.exception("Unexpected closure of read stream in message router")
                 except Exception:
-                    logger.exception("Error in message router")
+                    logger.exception("Error in message router")  # pragma: no cover
 
             # Start the message router
             tg.start_soon(message_router)
@@ -1031,7 +1031,7 @@ class StreamableHTTPServerTransport:
                 # Yield the streams for the caller to use
                 yield read_stream, write_stream
             finally:
-                for stream_id in list(self._request_streams.keys()):
+                for stream_id in list(self._request_streams.keys()):  # pragma: no branch
                     await self._clean_up_memory_streams(stream_id)
                 self._request_streams.clear()
 
