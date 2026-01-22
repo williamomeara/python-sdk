@@ -223,7 +223,7 @@ class ClientSessionGroup:
                 )
             )
 
-        if session_known_for_components:  # pragma: no cover
+        if session_known_for_components:
             component_names = self._sessions.pop(session)  # Pop from _sessions tracking
 
             # Remove prompts associated with the session.
