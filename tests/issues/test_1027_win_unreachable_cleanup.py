@@ -102,7 +102,7 @@ async def test_lifespan_cleanup_executed():
 
         # Give server a moment to complete cleanup
         with anyio.move_on_after(5.0):
-            while not Path(cleanup_marker).exists():  # pragma: no cover
+            while not Path(cleanup_marker).exists():
                 await anyio.sleep(0.1)
 
         # Verify cleanup marker was created - this works now that stdio_client
@@ -113,9 +113,9 @@ async def test_lifespan_cleanup_executed():
     finally:
         # Clean up files
         for path in [server_script, startup_marker, cleanup_marker]:
-            try:  # pragma: no cover
+            try:
                 Path(path).unlink()
-            except FileNotFoundError:  # pragma: no cover
+            except FileNotFoundError:
                 pass
 
 
@@ -224,7 +224,7 @@ async def test_stdin_close_triggers_cleanup():
 
         # Check if cleanup ran
         with anyio.move_on_after(5.0):
-            while not Path(cleanup_marker).exists():  # pragma: no cover
+            while not Path(cleanup_marker).exists():
                 await anyio.sleep(0.1)
 
         # Verify the cleanup ran - stdin closure enables graceful shutdown
@@ -234,7 +234,7 @@ async def test_stdin_close_triggers_cleanup():
     finally:
         # Clean up files
         for path in [server_script, startup_marker, cleanup_marker]:
-            try:  # pragma: no cover
+            try:
                 Path(path).unlink()
-            except FileNotFoundError:  # pragma: no cover
+            except FileNotFoundError:
                 pass
