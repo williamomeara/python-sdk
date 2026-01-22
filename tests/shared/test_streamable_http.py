@@ -79,7 +79,7 @@ def extract_protocol_version_from_sse(response: requests.Response) -> str:
         if line.startswith("data: "):
             init_data = json.loads(line[6:])
             return init_data["result"]["protocolVersion"]
-    raise ValueError("Could not extract protocol version from SSE response")
+    raise ValueError("Could not extract protocol version from SSE response")  # pragma: no cover
 
 
 # Simple in-memory event store for testing
@@ -97,7 +97,7 @@ class SimpleEventStore(EventStore):
         self._events.append((stream_id, event_id, message))
         return event_id
 
-    async def replay_events_after(
+    async def replay_events_after(  # pragma: no cover
         self,
         last_event_id: EventId,
         send_callback: EventCallback,
@@ -1154,7 +1154,7 @@ async def test_streamable_http_client_session_termination(basic_server: None, ba
             assert len(tools.tools) == 10
 
     headers: dict[str, str] = {}
-    if captured_session_id:
+    if captured_session_id:  # pragma: no branch
         headers[MCP_SESSION_ID_HEADER] = captured_session_id
 
     async with create_mcp_http_client(headers=headers) as httpx_client:
@@ -1218,7 +1218,7 @@ async def test_streamable_http_client_session_termination_204(
             assert len(tools.tools) == 10
 
     headers: dict[str, str] = {}
-    if captured_session_id:
+    if captured_session_id:  # pragma: no branch
         headers[MCP_SESSION_ID_HEADER] = captured_session_id
 
     async with create_mcp_http_client(headers=headers) as httpx_client:
@@ -1312,9 +1312,9 @@ async def test_streamable_http_client_resumption(event_server: tuple[SimpleEvent
 
     # Now resume the session with the same mcp-session-id and protocol version
     headers: dict[str, Any] = {}
-    if captured_session_id:
+    if captured_session_id:  # pragma: no branch
         headers[MCP_SESSION_ID_HEADER] = captured_session_id
-    if captured_protocol_version:
+    if captured_protocol_version:  # pragma: no branch
         headers[MCP_PROTOCOL_VERSION_HEADER] = captured_protocol_version
 
     async with create_mcp_http_client(headers=headers) as httpx_client:

@@ -40,7 +40,7 @@ def fastmcp_server() -> FastMCP:
         return f"Hello, {name}!"
 
     @server.resource("test://resource")
-    def test_resource() -> str:
+    def test_resource() -> str:  # pragma: no cover
         """A test resource."""
         return "Test content"
 
